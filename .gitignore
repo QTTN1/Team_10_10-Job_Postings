@@ -1,1 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+data/processed/
+.ipynb_checkpoints/
 data/raw/fake_internship_detection_dataset.csv

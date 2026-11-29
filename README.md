@@ -73,3 +73,115 @@ This table contains the company's name and indicators of online presence
 - `trust_signal_score`
 - `fraud_score`
 - `is_fake_posting`
+
+## Data Sources and Preparation
+
+JobGuard uses structured data and a separate NLP dataset to investigate fraudulent job and internship postings.
+
+### 1. Structured Data Branch
+
+The structured data branch uses two datasets:
+
+| Dataset | Original Records | Original Columns |
+|---|---:|---:|
+| Internship Scam Dataset | 1,000,000 | 33 |
+| Fake Job Posting Dataset | 2,000 | 5 |
+
+The structured data is organized into feature tables covering company details, recruiter details, posting details, and fraud-related signals.
+
+### 2. NLP Data Branch
+
+The NLP branch uses the Kaggle **Real or Fake Job Posting Prediction** dataset.
+
+The original dataset contains 17,880 job postings and 18 columns. Relevant columns include:
+
+- `title`: Job title.
+- `company_profile`: Company information.
+- `description`: Job-posting description.
+- `requirements`: Job requirements.
+- `benefits`: Job benefits.
+- `fraudulent`: Target label (0 = legitimate, 1 = fraudulent).
+
+The `description` column is used for the initial NLP experiments.
+
+#### 2.1 Dataset Inspection
+
+Dataset inspection was performed using `python/inspect_nlp_dataset.py`.
+
+The inspection covered dataset dimensions, data types, missing values, fraud label distribution, sample descriptions, and text length statistics.
+
+**Initial dataset distribution:**
+
+| Label | Category | Records | Percentage |
+|---|---|---:|---:|
+| 0 | Legitimate | 17,014 | 95.16% |
+| 1 | Fraudulent | 866 | 4.84% |
+| **Total** | | **17,880** | **100%** |
+
+#### 2.2 Text Preprocessing
+
+Text preprocessing was implemented in `python/nlp_preprocessing.py` using Pandas.
+
+The preprocessing steps include:
+
+- Removing records with missing or empty job descriptions.
+- Decoding HTML entities.
+- Removing HTML tags and URLs.
+- Converting text to lowercase.
+- Normalizing whitespace.
+- Calculating description character length and word count.
+- Preserving the original fraud labels.
+
+After preprocessing, the dataset contains **17,878 job postings**.
+
+The generated output is `data/clean/nlp_job_postings.parquet`.
+
+Additional columns include:
+
+| Column | Description |
+|---|---|
+| `description_clean` | Cleaned job-posting description |
+| `description_length` | Number of characters in the cleaned description |
+| `word_count` | Number of words in the cleaned description |
+
+The `fraudulent` column is retained as the binary target variable for supervised NLP classification.
+
+#### 2.3 NLP Development Status
+
+| Component | Status |
+|---|---|
+| Dataset inspection | Completed |
+| Text preprocessing | Completed |
+| NLP exploratory data analysis (EDA) | Planned |
+| TF-IDF feature extraction | Planned |
+| Baseline text classification (Logistic Regression) | Planned |
+| Model comparison and evaluation | Planned |
+| RAG integration | Planned |
+
+**Planned Next Steps**
+
+1. Perform exploratory text analysis and compare legitimate and fraudulent job descriptions.
+2. Extract text features using TF-IDF.
+3. Train a baseline classification model using Logistic Regression.
+4. Evaluate performance using precision, recall, F1-score, and PR-AUC.
+5. Explore additional models and potential RAG integration.
+
+### 3. Data Branch Separation
+
+The NLP dataset is maintained separately from the structured data branch.
+
+The two branches have different schemas, source datasets, and label definitions. The NLP dataset provides job-description text, while the structured datasets provide company, recruiter, posting, and fraud-related attributes.
+
+Their records and labels will not be combined without first validating their definitions, relationships, and compatibility.
+
+### 4. Data Storage Summary
+
+| Data Branch | Output | Processing Tool |
+|---|---|---|
+| Structured | `company_details.parquet` | Pandas / Polars |
+| Structured | `recruiters.parquet` | Pandas / Polars |
+| Structured | `postings.parquet` | Pandas / Polars |
+| Structured | `fraud_signals.parquet` | Pandas / Polars |
+| NLP | `nlp_job_postings.parquet` | Pandas |
+
+Parquet outputs are stored under `data/clean/`.

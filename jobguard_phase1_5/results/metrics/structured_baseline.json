@@ -1,0 +1,135 @@
+{
+  "branch": "structured",
+  "selection": "validation average precision (test is reporting only)",
+  "selected_model": "logistic",
+  "seed": 42,
+  "split_counts": {
+    "train": {
+      "rows": 60000,
+      "fraudulent": 13199
+    },
+    "validation": {
+      "rows": 20000,
+      "fraudulent": 4354
+    },
+    "test": {
+      "rows": 20000,
+      "fraudulent": 4438
+    }
+  },
+  "models": {
+    "logistic": {
+      "validation": {
+        "average_precision": 0.45744768580044204,
+        "roc_auc": 0.7278043243275617,
+        "precision": 0.37996952486493973,
+        "recall": 0.6299954065227377,
+        "f1": 0.4740343903914283,
+        "accuracy": 0.69565,
+        "brier_score": 0.2061807699926154,
+        "confusion_matrix": [
+          [
+            11170,
+            4476
+          ],
+          [
+            1611,
+            2743
+          ]
+        ],
+        "threshold": 0.55041573538008,
+        "support": 20000,
+        "positives": 4354
+      },
+      "test": {
+        "average_precision": 0.4578226610226969,
+        "roc_auc": 0.725610474411647,
+        "precision": 0.38247683235046337,
+        "recall": 0.6137899954934656,
+        "f1": 0.471280276816609,
+        "accuracy": 0.6944,
+        "brier_score": 0.20659367368306175,
+        "confusion_matrix": [
+          [
+            11164,
+            4398
+          ],
+          [
+            1714,
+            2724
+          ]
+        ],
+        "threshold": 0.55041573538008,
+        "support": 20000,
+        "positives": 4438
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "average_precision": 0.4463902571933488,
+        "roc_auc": 0.7244015958032423,
+        "precision": 0.3494676764350785,
+        "recall": 0.7312815801561783,
+        "f1": 0.47292981804678796,
+        "accuracy": 0.64515,
+        "brier_score": 0.18348934937033115,
+        "confusion_matrix": [
+          [
+            9719,
+            5927
+          ],
+          [
+            1170,
+            3184
+          ]
+        ],
+        "threshold": 0.40420410104216264,
+        "support": 20000,
+        "positives": 4354
+      },
+      "test": {
+        "average_precision": 0.4500315171539906,
+        "roc_auc": 0.7253866535341429,
+        "precision": 0.35243929118354844,
+        "recall": 0.726002703920685,
+        "f1": 0.47452135493372605,
+        "accuracy": 0.6432,
+        "brier_score": 0.18384401763438463,
+        "confusion_matrix": [
+          [
+            9642,
+            5920
+          ],
+          [
+            1216,
+            3222
+          ]
+        ],
+        "threshold": 0.40420410104216264,
+        "support": 20000,
+        "positives": 4438
+      }
+    }
+  },
+  "score_warning": "Scores are not verified real-world probabilities; thresholds tuned only on validation; calibration not fitted.",
+  "dataset": "internships only; other sources have different label definitions",
+  "sample_rows": 100000,
+  "features": [
+    "company_age",
+    "linkedin_presence",
+    "website_available",
+    "domain_age_months",
+    "stipend",
+    "job_description_length",
+    "recruiter_experience_years",
+    "recruiter_response_time_hours",
+    "social_media_presence",
+    "employment_type",
+    "work_mode",
+    "industry",
+    "company_size",
+    "recruiter_email_type"
+  ],
+  "excluded": "fraud_score and engineered fraud signals, identifiers and company name",
+  "limitation": "Synthetic/unknown target-generation mechanism and possible correlated company records; scores not validated on new public data."
+}

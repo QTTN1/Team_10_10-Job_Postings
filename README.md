@@ -74,6 +74,8 @@ This table contains the company's name and indicators of online presence
 - `fraud_score`
 - `is_fake_posting`
 
+  To Do List
+
 JobGuard — Remaining Team Responsibilities
 1. — RAG and ML integration
 - [ ] Generate sentence embeddings using Sentence Transformers.

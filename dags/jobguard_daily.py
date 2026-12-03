@@ -58,7 +58,7 @@ def jobguard_daily():
     def db_plan():
         from jobguard_phase1_5.supabase_storage import plan_upload
 
-        log.info("Upload plan: %s", plan_upload(OUT))
+        log.info("Upload plan: %s", plan_upload(OUT, public_only=True))
 
     @task
     def db_load():
@@ -68,7 +68,7 @@ def jobguard_daily():
             )
         from jobguard_phase1_5.supabase_storage import upload
 
-        log.info("Upload: %s", upload(ROOT, OUT, allow_write=True))
+        log.info("Upload: %s", upload(ROOT, OUT, allow_write=True, public_only=True))
 
     @task
     def validate():

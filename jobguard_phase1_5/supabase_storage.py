@@ -209,7 +209,57 @@ def sanitize(table, row):
     return tuple(values)
 
 
-def make_payload(out, sample_per_source=1000, public_limit=500):
+def make_public_payload(out, public_limit=500):
+    """Daily upload: only newly collected public postings from prepare_public()."""
+    import polars as pl
+    from .preparation import POST_FIELDS, strings, text_table
+    from .common import now
+
+    if not 1 <= public_limit <= 500:
+        raise ValueError("Public maximum 500.")
+    public = (
+        pl.read_parquet(Path(out) / "clean" / "public_jobs.parquet")
+        .sort(["ingested_at", "posting_id"], descending=[True, False])
+        .head(public_limit)
+    )
+    posts = strings(public, {**POST_FIELDS, "title": "title"})
+    texts = text_table(public)
+    sources = [
+        {
+            "source_id": sid,
+            "source_kind": "public_job_board",
+            "source_uri": public.filter(pl.col("source_id") == sid)["source_url"][0],
+            "input_sha256": None,
+            "loaded_at": now(),
+        }
+        for sid in sorted(public["source_id"].unique().to_list())
+    ]
+    data = {table: [] for table in TABLES}
+    data["data_sources"] = [sanitize("data_sources", r) for r in sources]
+    data["postings"] = [sanitize("postings", r) for r in posts.iter_rows(named=True)]
+    data["posting_text"] = [
+        sanitize("posting_text", r) for r in texts.iter_rows(named=True)
+    ]
+
+    ids = [row[0] for row in data["postings"]]
+    size = len(json.dumps(data, default=str, allow_nan=False).encode())
+    if size > MAX_PAYLOAD:
+        raise ValueError("Payload exceeds 8 MiB; lower public_limit.")
+    plan = {
+        "mode": "public_only",
+        "source_file": "clean/public_jobs.parquet",
+        "rows": {t: len(v) for t, v in data.items() if v},
+        "predictions": len(prediction_rows(out, ids)),
+        "payload_mib": round(size / MIB, 3),
+        "public_limit": public_limit,
+        "note": "Daily upload of newly collected public postings only. Descriptions capped at 4000 characters.",
+    }
+    return data, plan
+
+
+def make_payload(out, sample_per_source=1000, public_limit=500, public_only=False):
+    if public_only:
+        return make_public_payload(out, public_limit)
     import polars as pl
 
     clean = Path(out) / "clean"
@@ -253,8 +303,10 @@ def make_payload(out, sample_per_source=1000, public_limit=500):
     return data, plan
 
 
-def plan_upload(out, sample_per_source=1000, public_limit=500):
-    _, plan = make_payload(out, sample_per_source, public_limit)
+def plan_upload(out, sample_per_source=1000, public_limit=500, public_only=False):
+    _, plan = make_payload(
+        out, sample_per_source, public_limit, public_only=public_only
+    )
     write_json(Path(out) / "reports" / "supabase_upload_plan.json", plan)
     return plan
 
@@ -334,12 +386,21 @@ def upsert_predictions(cur, rows):
     )
 
 
-def upload(root, out, sample_per_source=1000, public_limit=500, allow_write=False):
+def upload(
+    root,
+    out,
+    sample_per_source=1000,
+    public_limit=500,
+    allow_write=False,
+    public_only=False,
+):
     if not allow_write:
         raise RuntimeError(
             "No database changes: review upload plan, verify Free plan, then add --allow-write."
         )
-    data, plan = make_payload(out, sample_per_source, public_limit)
+    data, plan = make_payload(
+        out, sample_per_source, public_limit, public_only=public_only
+    )
     with connect(root) as conn:
         with conn.cursor() as cur:
             # Serialize package loads; other team workloads are not locked.

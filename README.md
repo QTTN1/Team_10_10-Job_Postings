@@ -94,15 +94,26 @@ JobGuard — Remaining Team Responsibilities
 - [ ] Verify the existing SQL queries.
 - [ ] Finalize the ERD.
 - [ ] Write the data and database sections of the report.
-3. — FastAPI and React application
-- [ ] Develop the prediction API endpoint.
-- [ ] Develop the RAG explanation endpoint.
-- [ ] Connect the trained ML models to FastAPI.
+
+3- FastAPI and React Application
+
+- [ ] Develop the NLP prediction API endpoint for job description analysis.
+- [ ] Develop the structured ML prediction API endpoint for company, recruiter and fraud-related attributes.
+- [ ] Develop the RAG explanation endpoint for evidence-grounded explanations.
+- [ ] Connect the selected trained models from both the structured ML and NLP pipelines to FastAPI.
+- [ ] Connect the RAG retrieval and explanation pipeline to FastAPI.
 - [ ] Create a job description submission interface.
-- [ ] Display fraud scores, classification results and supporting evidence.
+- [ ] Create an optional structured information submission form.
+- [ ] Display separate structured and NLP fraud risk scores, classification results, retrieved evidence and explanations.
+- [ ] Handle missing structured information without generating unsupported predictions.
 - [ ] Implement input validation and error handling.
 - [ ] Test frontend and backend communication.
+- [ ] Test the complete user workflow from job posting submission to prediction and explanation.
 - [ ] Write the application development section of the report.
+
+**Expected deliverable:** A functional web application that integrates both prediction pipelines and RAG, allowing users to assess potentially fraudulent job postings and receive evidence-grounded explanations.
+
+**Dependencies:** Selected trained model artifacts, prediction functions, RAG implementation and agreed API input/output formats. Application development can begin before RAG is completed.
 4. — Airflow orchestration
 - [ ] Set up Airflow.
 - [ ] Create a DAG using the existing Python pipeline.

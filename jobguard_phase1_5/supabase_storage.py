@@ -33,7 +33,7 @@ def connect(root):
     import psycopg
     from psycopg.conninfo import conninfo_to_dict
     load_dotenv(Path(root)/'.env', override=False)
-    dsn = os.getenv('JOBGUARD_SUPABASE_DSN')
+    dsn = dsn = os.getenv("JOBGUARD_SUPABASE_DSN") or os.getenv("DATABASE_URL")
     if not dsn:
         raise RuntimeError('Set JOBGUARD_SUPABASE_DSN in the git-ignored root .env file (see README).')
     try:

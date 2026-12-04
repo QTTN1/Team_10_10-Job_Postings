@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, jobguard-data-model-pipeline]
+  pull_request:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q tests jobguard_phase1_5/tests jobguard_phase1_5/db_tests jobguard_phase1_5/rag_tests
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the one-container image
+        run: docker build -t jobguard .
+      - name: Start it and check the site and the API
+        run: |
+          docker run -d --name jobguard -p 8000:8000 jobguard
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8000/health && break
+            sleep 2
+          done
+          curl -fs http://localhost:8000/health
+          curl -fs http://localhost:8000/ | grep -qi "<div id=\"root\""
+      - if: failure()
+        run: docker logs jobguard

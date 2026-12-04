@@ -1,0 +1,296 @@
+{
+  "rows": {
+    "postings": 1019929,
+    "posting_labels": 1019879,
+    "posting_text": 17929
+  },
+  "public_rows": 50,
+  "input_quality": {
+    "internships": {
+      "rows": 1000000,
+      "null_counts": {
+        "posting_date": 0,
+        "internship_title": 0,
+        "employment_type": 0,
+        "work_mode": 0,
+        "industry": 0,
+        "location": 0,
+        "company_name": 0,
+        "company_size": 0,
+        "company_age": 10000,
+        "linkedin_presence": 0,
+        "website_available": 0,
+        "domain_age_months": 0,
+        "verification_status": 0,
+        "stipend": 10000,
+        "unrealistic_salary_flag": 0,
+        "payment_required": 0,
+        "registration_fee": 0,
+        "job_description_length": 0,
+        "grammatical_errors": 0,
+        "vague_description_score": 0,
+        "urgency_score": 0,
+        "keyword_spam_score": 0,
+        "fake_certificate_offer": 0,
+        "recruiter_experience_years": 0,
+        "recruiter_email_type": 0,
+        "suspicious_email_domain": 0,
+        "recruiter_response_time_hours": 0,
+        "social_media_presence": 0,
+        "emotional_manipulation_score": 0,
+        "phishing_language_score": 0,
+        "trust_signal_score": 10000,
+        "fraud_score": 0,
+        "is_fake_posting": 0
+      },
+      "columns": [
+        "posting_date",
+        "internship_title",
+        "employment_type",
+        "work_mode",
+        "industry",
+        "location",
+        "company_name",
+        "company_size",
+        "company_age",
+        "linkedin_presence",
+        "website_available",
+        "domain_age_months",
+        "verification_status",
+        "stipend",
+        "unrealistic_salary_flag",
+        "payment_required",
+        "registration_fee",
+        "job_description_length",
+        "grammatical_errors",
+        "vague_description_score",
+        "urgency_score",
+        "keyword_spam_score",
+        "fake_certificate_offer",
+        "recruiter_experience_years",
+        "recruiter_email_type",
+        "suspicious_email_domain",
+        "recruiter_response_time_hours",
+        "social_media_presence",
+        "emotional_manipulation_score",
+        "phishing_language_score",
+        "trust_signal_score",
+        "fraud_score",
+        "is_fake_posting"
+      ]
+    },
+    "jobs": {
+      "rows": 2000,
+      "null_counts": {
+        "job_title": 0,
+        "salary_inr": 0,
+        "company_type": 0,
+        "employment_type": 0,
+        "label": 0
+      },
+      "columns": [
+        "job_title",
+        "salary_inr",
+        "company_type",
+        "employment_type",
+        "label"
+      ]
+    },
+    "nlp": {
+      "rows": 17880,
+      "null_counts": {
+        "job_id": 0,
+        "title": 0,
+        "location": 346,
+        "department": 11547,
+        "salary_range": 15012,
+        "company_profile": 3308,
+        "description": 0,
+        "requirements": 2694,
+        "benefits": 7206,
+        "telecommuting": 0,
+        "has_company_logo": 0,
+        "has_questions": 0,
+        "employment_type": 3471,
+        "required_experience": 7050,
+        "required_education": 8105,
+        "industry": 4903,
+        "function": 6455,
+        "fraudulent": 0
+      },
+      "columns": [
+        "job_id",
+        "title",
+        "location",
+        "department",
+        "salary_range",
+        "company_profile",
+        "description",
+        "requirements",
+        "benefits",
+        "telecommuting",
+        "has_company_logo",
+        "has_questions",
+        "employment_type",
+        "required_experience",
+        "required_education",
+        "industry",
+        "function",
+        "fraudulent"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "source_id": "internships",
+      "source_kind": "raw_zip",
+      "source_uri": "https://www.kaggle.com/datasets/aiexplorer77/internship-scam-detection-dataset",
+      "input_sha256": "1973d1e6c7276282cd324f75466264c9cd929877d5c0f4500c0ce08b06b27120",
+      "loaded_at": "2026-12-01T19:32:06.933312+00:00",
+      "input_path": "/Users/masomashoayb/Desktop/DE_final/Team_10_10-Job_Postings/data/raw/internship_scams.zip"
+    },
+    {
+      "source_id": "jobs",
+      "source_kind": "raw_csv",
+      "source_uri": "Historical structured job dataset; verify original citation in team documentation",
+      "input_sha256": "6919ca0f18737287264afd92bcb3c60f956a893b4ba77d5d63f6715dc33d2c4d",
+      "loaded_at": "2026-12-01T19:32:07.452027+00:00",
+      "input_path": "/Users/masomashoayb/Desktop/DE_final/Team_10_10-Job_Postings/data/raw/Fake_Job_Posting_Detection_Dataset.csv"
+    },
+    {
+      "source_id": "nlp",
+      "source_kind": "raw_csv",
+      "source_uri": "https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction",
+      "input_sha256": "59253295129d8b6a27607f9904f7d4ddf4dbb0ee35e079c7eb51b58b5e62bf60",
+      "loaded_at": "2026-12-01T19:32:07.573621+00:00",
+      "input_path": "/Users/masomashoayb/Desktop/DE_final/Team_10_10-Job_Postings/data/raw/fake_job_postings.csv"
+    },
+    {
+      "source_id": "greenhouse_cloudflare",
+      "source_kind": "public_job_board",
+      "source_uri": "https://boards.greenhouse.io/cloudflare/jobs/7695702?gh_jid=7695702",
+      "input_sha256": null,
+      "loaded_at": "2026-12-01T19:32:08.105818+00:00"
+    },
+    {
+      "source_id": "greenhouse_gitlab",
+      "source_kind": "public_job_board",
+      "source_uri": "https://job-boards.greenhouse.io/gitlab/jobs/8771512002",
+      "input_sha256": null,
+      "loaded_at": "2026-12-01T19:32:08.105830+00:00"
+    }
+  ],
+  "legacy_audit": {
+    "company_details": {
+      "rows": 1002000,
+      "unique_ids": 1002000,
+      "null_ids": 0,
+      "columns": [
+        "posting_id",
+        "industry",
+        "location",
+        "company_name",
+        "company_size",
+        "company_age",
+        "linkedin_presence",
+        "website_available",
+        "domain_age_months"
+      ],
+      "valid_key": true,
+      "unmatched_ids": 0,
+      "missing_posting_ids": 0
+    },
+    "recruiters": {
+      "rows": 1002000,
+      "unique_ids": 1002000,
+      "null_ids": 0,
+      "columns": [
+        "posting_id",
+        "company_name",
+        "recruiter_experience_years",
+        "recruiter_email_type",
+        "suspicious_email_domain",
+        "recruiter_response_time_hours",
+        "social_media_presence"
+      ],
+      "valid_key": true,
+      "unmatched_ids": 0,
+      "missing_posting_ids": 0
+    },
+    "postings": {
+      "rows": 1002000,
+      "unique_ids": 1002000,
+      "null_ids": 0,
+      "columns": [
+        "posting_id",
+        "posting_date",
+        "job_title",
+        "employment_type",
+        "work_mode",
+        "industry",
+        "company_name",
+        "stipend",
+        "job_description_length"
+      ],
+      "valid_key": true
+    },
+    "fraud_signals": {
+      "rows": 1002000,
+      "unique_ids": 1002000,
+      "null_ids": 0,
+      "columns": [
+        "posting_id",
+        "posting_date",
+        "job_title",
+        "company_name",
+        "verification_status",
+        "unrealistic_salary_flag",
+        "payment_required",
+        "registration_fee",
+        "grammatical_errors",
+        "vague_description_score",
+        "urgency_score",
+        "keyword_spam_score",
+        "fake_certificate_offer",
+        "emotional_manipulation_score",
+        "phishing_language_score",
+        "trust_signal_score"
+      ],
+      "valid_key": true,
+      "unmatched_ids": 0,
+      "missing_posting_ids": 0
+    }
+  },
+  "label_counts": [
+    {
+      "label_source": "internships",
+      "fraud_label": 0,
+      "len": 778042
+    },
+    {
+      "label_source": "internships",
+      "fraud_label": 1,
+      "len": 221958
+    },
+    {
+      "label_source": "jobs",
+      "fraud_label": 0,
+      "len": 1503
+    },
+    {
+      "label_source": "jobs",
+      "fraud_label": 1,
+      "len": 497
+    },
+    {
+      "label_source": "nlp",
+      "fraud_label": 0,
+      "len": 17014
+    },
+    {
+      "label_source": "nlp",
+      "fraud_label": 1,
+      "len": 865
+    }
+  ]
+}

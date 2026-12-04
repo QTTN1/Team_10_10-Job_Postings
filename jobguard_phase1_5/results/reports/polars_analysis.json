@@ -1,0 +1,60 @@
+{
+  "source_counts": [
+    {
+      "source_id": "nlp",
+      "records": 17879,
+      "missing_location": 346
+    },
+    {
+      "source_id": "jobs",
+      "records": 2000,
+      "missing_location": 2000
+    },
+    {
+      "source_id": "greenhouse_gitlab",
+      "records": 25,
+      "missing_location": 0
+    },
+    {
+      "source_id": "internships",
+      "records": 1000000,
+      "missing_location": 0
+    },
+    {
+      "source_id": "greenhouse_cloudflare",
+      "records": 25,
+      "missing_location": 0
+    }
+  ],
+  "fraud_by_source": [
+    {
+      "label_source": "nlp",
+      "labeled": 17879,
+      "fraud_rate": 0.04838078192292634
+    },
+    {
+      "label_source": "internships",
+      "labeled": 1000000,
+      "fraud_rate": 0.221958
+    },
+    {
+      "label_source": "jobs",
+      "labeled": 2000,
+      "fraud_rate": 0.2485
+    }
+  ],
+  "nlp_text_stats": [
+    {
+      "fraudulent": 0,
+      "count": 17014,
+      "mean_words": 171.05230986246622,
+      "median_words": 147.0
+    },
+    {
+      "fraudulent": 1,
+      "count": 865,
+      "mean_words": 158.93757225433527,
+      "median_words": 114.0
+    }
+  ]
+}

@@ -1,6 +1,15 @@
+# API and application
 fastapi
 uvicorn[standard]
-psycopg[binary]
-python-dotenv
-polars
-pytest
+httpx
+sqlalchemy
+
+# Data engineering and machine learning
+-r jobguard_phase1_5/requirements.txt
+
+# RAG and sentence embeddings
+-r jobguard_phase1_5/rag_requirements.txt
+
+# Compatibility with trained model artifacts
+scikit-learn==1.6.1
+numpy==2.0.2

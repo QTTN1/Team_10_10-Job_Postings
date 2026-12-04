@@ -1,27 +1,54 @@
-# Start the API:            docker compose up --build
-# Check Supabase from Docker: docker compose run --rm check-db
-# The database is hosted on Supabase, so there is no database container.
+
 services:
   api:
-    build: .
-    env_file: .env
+    build:
+      context: .
+      target: api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      JOBGUARD_OLLAMA_URL: http://ollama:11434
+      HF_HOME: /cache/huggingface
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
-      - .:/app
+      - ./jobguard_phase1_5/output:/app/jobguard_phase1_5/output:ro
+      - huggingface_cache:/cache/huggingface
+    depends_on:
+      ollama:
+        condition: service_healthy
 
   check-db:
-    build: .
+    build:
+      context: .
+      target: api
     env_file: .env
     command: python -m scripts.check_supabase
     profiles: ["tools"]
 
-  # Runs in mock mode by default (frontend/.env.example), so it does not need the API yet.
   frontend:
     build: ./frontend
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+    environment:
+      VITE_PROXY_TARGET: http://api:8000
+      VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
     volumes:
       - ./frontend/src:/app/src
     depends_on:
       - api
+
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  ollama_models:
+  huggingface_cache:

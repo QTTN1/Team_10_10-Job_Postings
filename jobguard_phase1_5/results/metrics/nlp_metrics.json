@@ -1,0 +1,119 @@
+{
+  "branch": "nlp",
+  "selection": "validation average precision (test is reporting only)",
+  "selected_model": "tfidf_logistic",
+  "seed": 42,
+  "split_counts": {
+    "train": {
+      "rows": 10989,
+      "fraudulent": 545
+    },
+    "validation": {
+      "rows": 3482,
+      "fraudulent": 161
+    },
+    "test": {
+      "rows": 3408,
+      "fraudulent": 159
+    }
+  },
+  "models": {
+    "tfidf_logistic": {
+      "validation": {
+        "average_precision": 0.6356111020753392,
+        "roc_auc": 0.9347966357510367,
+        "precision": 0.696,
+        "recall": 0.5403726708074534,
+        "f1": 0.6083916083916084,
+        "accuracy": 0.967834577828834,
+        "brier_score": 0.047074627103247876,
+        "confusion_matrix": [
+          [
+            3283,
+            38
+          ],
+          [
+            74,
+            87
+          ]
+        ],
+        "threshold": 0.6007286287061192,
+        "support": 3482,
+        "positives": 161
+      },
+      "test": {
+        "average_precision": 0.7660045331548853,
+        "roc_auc": 0.9261349888015858,
+        "precision": 0.7622377622377622,
+        "recall": 0.6855345911949685,
+        "f1": 0.7218543046357616,
+        "accuracy": 0.9753521126760564,
+        "brier_score": 0.04526905381775353,
+        "confusion_matrix": [
+          [
+            3215,
+            34
+          ],
+          [
+            50,
+            109
+          ]
+        ],
+        "threshold": 0.6007286287061192,
+        "support": 3408,
+        "positives": 159
+      }
+    },
+    "tfidf_mlp": {
+      "validation": {
+        "average_precision": 0.6353244769593764,
+        "roc_auc": 0.9250618593142454,
+        "precision": 0.7142857142857143,
+        "recall": 0.4968944099378882,
+        "f1": 0.5860805860805861,
+        "accuracy": 0.9675473865594486,
+        "brier_score": 0.028532247353759272,
+        "confusion_matrix": [
+          [
+            3289,
+            32
+          ],
+          [
+            81,
+            80
+          ]
+        ],
+        "threshold": 0.22881518304347992,
+        "support": 3482,
+        "positives": 161
+      },
+      "test": {
+        "average_precision": 0.7831183827913383,
+        "roc_auc": 0.9324843057660703,
+        "precision": 0.8548387096774194,
+        "recall": 0.6666666666666666,
+        "f1": 0.7491166077738516,
+        "accuracy": 0.9791666666666666,
+        "brier_score": 0.01689436806131586,
+        "confusion_matrix": [
+          [
+            3231,
+            18
+          ],
+          [
+            53,
+            106
+          ]
+        ],
+        "threshold": 0.22881518304347992,
+        "support": 3408,
+        "positives": 159
+      }
+    }
+  },
+  "score_warning": "Scores are not verified real-world probabilities; thresholds tuned only on validation; calibration not fitted.",
+  "dataset": "NLP labeled dataset only",
+  "duplicate_text_groups": 3288,
+  "neural_model": "Feed-forward MLP on TF-IDF; not a transformer or LSTM",
+  "limitation": "Exact text groups cannot detect near duplicates; no real-world fraud validation."
+}

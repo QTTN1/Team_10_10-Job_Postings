@@ -1,0 +1,17 @@
+.git
+.env
+**/node_modules
+**/dist
+data
+**/__pycache__
+.pytest_cache
+
+# Local environments and generated artifacts
+.venv*
+**/.venv*
+**/.env
+jobguard_phase1_5/output/
+jobguard_backup/
+logs/
+**/.DS_Store
+*.patch

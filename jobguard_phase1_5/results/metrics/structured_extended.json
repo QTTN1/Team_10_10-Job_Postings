@@ -1,0 +1,149 @@
+{
+  "branch": "structured",
+  "selection": "validation average precision (test is reporting only)",
+  "selected_model": "logistic",
+  "seed": 42,
+  "split_counts": {
+    "train": {
+      "rows": 60000,
+      "fraudulent": 13199
+    },
+    "validation": {
+      "rows": 20000,
+      "fraudulent": 4354
+    },
+    "test": {
+      "rows": 20000,
+      "fraudulent": 4438
+    }
+  },
+  "models": {
+    "logistic": {
+      "validation": {
+        "average_precision": 0.6377730941549908,
+        "roc_auc": 0.8312254843041709,
+        "precision": 0.5636060795336248,
+        "recall": 0.6217271474506201,
+        "f1": 0.5912416730370209,
+        "accuracy": 0.81285,
+        "brier_score": 0.16286293856780268,
+        "confusion_matrix": [
+          [
+            13550,
+            2096
+          ],
+          [
+            1647,
+            2707
+          ]
+        ],
+        "threshold": 0.5934276769159186,
+        "support": 20000,
+        "positives": 4354
+      },
+      "test": {
+        "average_precision": 0.6506395381379674,
+        "roc_auc": 0.8303706918535282,
+        "precision": 0.5722397476340694,
+        "recall": 0.6131140153222172,
+        "f1": 0.5919721527248993,
+        "accuracy": 0.81245,
+        "brier_score": 0.16165384204905245,
+        "confusion_matrix": [
+          [
+            13528,
+            2034
+          ],
+          [
+            1717,
+            2721
+          ]
+        ],
+        "threshold": 0.5934276769159186,
+        "support": 20000,
+        "positives": 4438
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "average_precision": 0.6225596360597057,
+        "roc_auc": 0.8270842939776124,
+        "precision": 0.5724653617769958,
+        "recall": 0.5978410656867249,
+        "f1": 0.5848781035838669,
+        "accuracy": 0.81525,
+        "brier_score": 0.145854599813335,
+        "confusion_matrix": [
+          [
+            13702,
+            1944
+          ],
+          [
+            1751,
+            2603
+          ]
+        ],
+        "threshold": 0.5202097492267793,
+        "support": 20000,
+        "positives": 4354
+      },
+      "test": {
+        "average_precision": 0.6369470088404467,
+        "roc_auc": 0.8270954473113377,
+        "precision": 0.5826182618261826,
+        "recall": 0.5966651644885084,
+        "f1": 0.5895580541021931,
+        "accuracy": 0.81565,
+        "brier_score": 0.14506883057350747,
+        "confusion_matrix": [
+          [
+            13665,
+            1897
+          ],
+          [
+            1790,
+            2648
+          ]
+        ],
+        "threshold": 0.5202097492267793,
+        "support": 20000,
+        "positives": 4438
+      }
+    }
+  },
+  "score_warning": "Scores are not verified real-world probabilities; thresholds tuned only on validation; calibration not fitted.",
+  "experiment": "Extended structured features",
+  "sample_rows": 100000,
+  "features": [
+    "company_age",
+    "linkedin_presence",
+    "website_available",
+    "domain_age_months",
+    "stipend",
+    "job_description_length",
+    "recruiter_experience_years",
+    "recruiter_response_time_hours",
+    "social_media_presence",
+    "payment_required",
+    "registration_fee",
+    "grammatical_errors",
+    "verification_status",
+    "employment_type",
+    "work_mode",
+    "industry",
+    "company_size",
+    "recruiter_email_type"
+  ],
+  "additional_features": [
+    "payment_required",
+    "registration_fee",
+    "grammatical_errors",
+    "verification_status"
+  ],
+  "excluded": [
+    "fraud_score",
+    "trust_signal_score",
+    "unrealistic_salary_flag"
+  ],
+  "limitation": "Exploratory experiment. Feature and label generation have not been independently verified."
+}

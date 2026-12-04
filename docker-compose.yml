@@ -3,7 +3,9 @@
 # The database is hosted on Supabase, so there is no database container.
 services:
   api:
-    build: .
+    build:
+      context: .
+      target: api
     env_file: .env
     ports:
       - "8000:8000"
@@ -11,7 +13,9 @@ services:
       - .:/app
 
   check-db:
-    build: .
+    build:
+      context: .
+      target: api
     env_file: .env
     command: python -m scripts.check_supabase
     profiles: ["tools"]
@@ -21,6 +25,12 @@ services:
     build: ./frontend
     ports:
       - "3000:3000"
+    environment:
+      # The dev server forwards /predict/* and /health/* to the API container.
+      - VITE_PROXY_TARGET=http://api:8000
+      # Demo mode stays on until the API serves /predict/nlp. To use the real API:
+      #   VITE_USE_MOCK=false docker compose up --build
+      - VITE_USE_MOCK=${VITE_USE_MOCK:-true}
     volumes:
       - ./frontend/src:/app/src
     depends_on:

@@ -1,0 +1,4 @@
+# Install into the existing working venv, without upgrading scikit-learn.
+# Python 3.9-compatible Sentence Transformers release and compatible Transformers range.
+sentence-transformers==3.4.1
+transformers>=4.41,<4.49

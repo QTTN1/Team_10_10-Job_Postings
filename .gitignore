@@ -15,3 +15,9 @@ data/processed/
 jobguard_phase1_5/output/
 data/clean/phase2_preview/
 jobguard_backup/
+
+# Airflow
+logs/
+config/airflow.cfg
+
+.vscode/

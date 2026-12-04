@@ -1,10 +1,10 @@
-
-
-
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from .common import write_json
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.svm import LinearSVC
+from sklearn.calibration import CalibratedClassifierCV
 
 SEED=42
 # Intentionally exclude fraud_score, target, identity columns, engineered fraud indicators.
@@ -52,13 +52,33 @@ def structured_models():
         return ColumnTransformer([('numeric',Pipeline([('impute',SimpleImputer(strategy='median',keep_empty_features=True)),('scale',StandardScaler())]),NUM),('categorical',Pipeline([('impute',SimpleImputer(strategy='constant',fill_value='missing')),('onehot',OneHotEncoder(handle_unknown='ignore',min_frequency=5))]),CAT)])
     return {'logistic':Pipeline([('features',prep()),('classifier',LogisticRegression(max_iter=500,class_weight='balanced',random_state=SEED))]),'random_forest':Pipeline([('features',prep()),('classifier',RandomForestClassifier(n_estimators=80,max_depth=16,min_samples_leaf=5,class_weight='balanced_subsample',n_jobs=2,random_state=SEED))])}
 
+
 def nlp_models():
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.pipeline import Pipeline
     from sklearn.linear_model import LogisticRegression
     from sklearn.neural_network import MLPClassifier
-    def tfidf(): return TfidfVectorizer(ngram_range=(1,2),min_df=2,max_features=20000,sublinear_tf=True,strip_accents='unicode',dtype=np.float32)
-    return {'tfidf_logistic':Pipeline([('tfidf',tfidf()),('classifier',LogisticRegression(max_iter=500,class_weight='balanced',random_state=SEED))]),'tfidf_mlp':Pipeline([('tfidf',tfidf()),('classifier',MLPClassifier(hidden_layer_sizes=(64,),activation='relu',max_iter=20,batch_size=128,random_state=SEED,early_stopping=False))])}
+    
+    def tfidf():
+        return TfidfVectorizer(ngram_range=(1,2),min_df=2,max_features=20000,sublinear_tf=True,strip_accents="unicode",dtype=np.float32)
+    return {
+        "tfidf_logistic":Pipeline([
+            ("tfidf",tfidf()),
+            ("classifier",LogisticRegression(max_iter=500,class_weight="balanced",random_state=SEED))
+        ]),
+        "tfidf_mlp":Pipeline([
+            ("tfidf",tfidf()),
+            ("classifier",MLPClassifier(hidden_layer_sizes=(64,),max_iter=20,batch_size=128,random_state=SEED))
+        ]),
+        "tfidf_naive_bayes":Pipeline([
+            ("tfidf",tfidf()),
+            ("classifier",MultinomialNB())
+        ]),
+        "tfidf_svm":Pipeline([
+            ("tfidf",tfidf()),
+            ("classifier",CalibratedClassifierCV(LinearSVC(class_weight="balanced",random_state=SEED),cv=3))
+        ])
+    }
 
 def balanced_indices(y,train):
     # Oversample training data only, up to a 1:2 minority:majority ratio.

@@ -1,0 +1,15 @@
+{
+  "success": [
+    {
+      "source": "greenhouse_cloudflare",
+      "count": 25,
+      "snapshot": "greenhouse_cloudflare_2026-12-03T16-45-26.452317+00-00.json"
+    },
+    {
+      "source": "greenhouse_gitlab",
+      "count": 25,
+      "snapshot": "greenhouse_gitlab_2026-12-03T16-45-28.821352+00-00.json"
+    }
+  ],
+  "failures": []
+}

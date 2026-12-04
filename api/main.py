@@ -2,7 +2,10 @@
 from fastapi import FastAPI, HTTPException
 from pathlib import Path
 from pydantic import BaseModel
-from jobguard_phase1_5.predict import predict_nlp, predict_structured
+
+from typing import Optional
+from jobguard_phase1_5.predict import predict_nlp
+from jobguard_phase1_5.rag import predict_extended, assess_job
 
 from database.connection import get_connection
 
@@ -46,6 +49,31 @@ def nlp_prediction(job: JobDescription):
 @app.post("/predict/structured")
 def structured_prediction(job: StructuredJob):
     try:
-        return predict_structured(job.record,model_dir)
+        return predict_extended(job.record, model_dir)
     except FileNotFoundError:
         raise HTTPException(status_code=503,detail="structured model not found")
+
+# Shared assessment and RAG explanation
+class AssessmentRequest(BaseModel):
+    description: Optional[str] = None
+    record: Optional[dict] = None
+
+
+@app.post("/assess")
+def assessment(job: AssessmentRequest):
+    try:
+        return assess_job(
+            description=job.description,
+            record=job.record,
+            out=model_dir
+        )
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=503,
+            detail="Required model or vector index not found"
+        )
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid input or incompatible artifacts"
+        )

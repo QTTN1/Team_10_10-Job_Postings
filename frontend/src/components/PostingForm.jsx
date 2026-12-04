@@ -1,11 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { EXAMPLE_POSTING } from "../examplePosting.js";
+import { FIELDS, NUMERIC_FIELDS, BINARY_FIELDS, structuredInput } from "../structuredInput.js";
 
 const MIN_CHARS = 50;
 const MAX_CHARS = 20000;
 
-export default function PostingForm({ initialText = "", focusOnMount = false, onSubmit }) {
+// Common details first; less accessible details remain available in Advanced.
+const BASIC_FIELDS = ["payment_required", "registration_fee", "website_available", "linkedin_presence", "verification_status"];
+const LABELS = {
+  payment_required: "Does the employer require payment?",
+  registration_fee: "Registration fee (dataset units)",
+  website_available: "Does the company have a website?",
+  linkedin_presence: "Does the company have a LinkedIn presence?",
+  verification_status: "Verification status (0 or 1)",
+  social_media_presence: "Does the company have a social media presence?",
+  company_age: "Company age (years)",
+  domain_age_months: "Domain age (months)",
+  stipend: "Stipend (dataset units)",
+  recruiter_experience_years: "Recruiter experience (years)",
+  recruiter_response_time_hours: "Recruiter response time (hours)",
+};
+
+export default function PostingForm({ initialText = "", initialRecord = null, allowStructured = false, focusOnMount = false, onSubmit }) {
   const [text, setText] = useState(initialText);
+  const [includeStructured, setIncludeStructured] = useState(allowStructured && initialRecord !== null);
+  const [fields, setFields] = useState(initialRecord || {});
   const [touched, setTouched] = useState(false);
   const areaRef = useRef(null);
 
@@ -13,7 +32,11 @@ export default function PostingForm({ initialText = "", focusOnMount = false, on
     if (focusOnMount) areaRef.current?.focus();
   }, [focusOnMount]);
 
-  const tooShort = text.trim().length < MIN_CHARS;
+  const useStructured = allowStructured && includeStructured;
+  const { record, invalid } = useStructured ? structuredInput(fields) : { record: null, invalid: [] };
+  const supplied = Object.keys(record || {}).length;
+  const tooShort = text.trim().length < MIN_CHARS && (text.trim().length > 0 || !record);
+  const update = (key, value) => setFields((previous) => ({ ...previous, [key]: value }));
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -22,7 +45,27 @@ export default function PostingForm({ initialText = "", focusOnMount = false, on
       areaRef.current?.focus();
       return;
     }
-    onSubmit(text.trim());
+    if (invalid.length) return;
+    onSubmit(text.trim(), record);
+  }
+
+  function renderField(key) {
+    return (
+      <div key={key} style={{ marginBottom: "0.6rem" }}>
+        <label htmlFor={`field-${key}`}>{LABELS[key] || key.replaceAll("_", " ")}</label>
+        {BINARY_FIELDS.has(key) ? (
+          <select id={`field-${key}`} value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)}>
+            <option value="">Unknown / not provided</option>
+            <option value="0">{key === "verification_status" ? "0" : "No"}</option>
+            <option value="1">{key === "verification_status" ? "1" : "Yes"}</option>
+          </select>
+        ) : (
+          <input id={`field-${key}`} type={NUMERIC_FIELDS.includes(key) ? "number" : "text"}
+            min={NUMERIC_FIELDS.includes(key) ? 0 : undefined} step="any" placeholder="Unknown / not provided"
+            value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)} />
+        )}
+      </div>
+    );
   }
 
   return (
@@ -49,10 +92,30 @@ export default function PostingForm({ initialText = "", focusOnMount = false, on
       </div>
       {touched && tooShort && (
         <div className="field-error" id="posting-error" role="alert">
-          Please paste at least {MIN_CHARS} characters so there is enough text to analyze.
+          Please paste at least {MIN_CHARS} characters, or leave the description empty and provide known structured details.
         </div>
       )}
 
+      {allowStructured && (
+        <section>
+          <label><input type="checkbox" checked={includeStructured}
+            onChange={(e) => setIncludeStructured(e.target.checked)} /> Additional employer information (optional)</label>
+          {useStructured && (
+            <fieldset>
+              <legend>Tell us what you know</legend>
+              <p className="helper">Leave unknown details blank. You can analyze a description without any structured information. All 18 valid fields are needed for the separate structured model score; partial details can still support the explanation.</p>
+              {BASIC_FIELDS.map(renderField)}
+              <details>
+                <summary>Advanced details (optional)</summary>
+                <p className="helper">Use the internship dataset's category values and units if known. Do not guess.</p>
+                {FIELDS.filter((key) => !BASIC_FIELDS.includes(key)).map(renderField)}
+              </details>
+              <p className="hint" aria-live="polite">{supplied} of {FIELDS.length} details supplied. {supplied === FIELDS.length ? "Structured score available if values are valid." : "A structured score requires all 18 details."}</p>
+              {touched && invalid.length > 0 && <p className="field-error" role="alert">Correct or clear invalid fields: {invalid.join(", ")}.</p>}
+            </fieldset>
+          )}
+        </section>
+      )}
       <div className="actions">
         <button type="submit" className="btn btn-primary">Analyze listing</button>
         <button type="button" className="btn btn-secondary" onClick={() => setText(EXAMPLE_POSTING)}>

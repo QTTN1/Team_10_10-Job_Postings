@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import PostingForm from "./components/PostingForm.jsx";
 import LoadingStage from "./components/LoadingStage.jsx";
 import ResultPanel from "./components/ResultPanel.jsx";
-import { predictPosting, isMockMode } from "./api.js";
+import { predictPosting, assessPosting, isMockMode } from "./api.js";
 
 // status: "idle" | "loading" | "done" | "error"
 export default function App() {
@@ -10,6 +10,7 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState(""); // keeps the pasted text if the user goes back or hits an error
+  const [structuredDraft, setStructuredDraft] = useState(null);
   const [movedOn, setMovedOn] = useState(false); // true after the first submit, so we can manage focus
   const controller = useRef(null);
   const errorRef = useRef(null);
@@ -19,14 +20,17 @@ export default function App() {
     if (status === "error") errorRef.current?.focus();
   }, [status]);
 
-  async function handleSubmit(text) {
+  async function handleSubmit(text, record = null) {
     controller.current = new AbortController();
     setDraft(text);
+    setStructuredDraft(record);
     setMovedOn(true);
     setStatus("loading");
     setError("");
     try {
-      const data = await predictPosting(text, controller.current.signal);
+      const data = isMockMode
+        ? await predictPosting(text, controller.current.signal)
+        : await assessPosting({ description: text || null, record }, controller.current.signal);
       setResult(data);
       setStatus("done");
     } catch (err) {
@@ -43,6 +47,8 @@ export default function App() {
 
   function reset() {
     setResult(null);
+    setDraft("");
+    setStructuredDraft(null);
     setError("");
     setStatus("idle");
   }
@@ -53,7 +59,7 @@ export default function App() {
       <main className="container">
         <header>
           <h1>JobGuard</h1>
-          <p className="subtitle">Paste a job listing to check it for signs of fraud.</p>
+          <p className="subtitle">Analyze a job description, structured details, or both.</p>
           {isMockMode && (
             <p className="note" role="note">
               Demo mode: results are placeholders, not real predictions.
@@ -68,7 +74,7 @@ export default function App() {
                 <strong>Something went wrong.</strong> {error}
               </div>
             )}
-            <PostingForm initialText={draft} focusOnMount={movedOn && status === "idle"} onSubmit={handleSubmit} />
+            <PostingForm initialText={draft} initialRecord={structuredDraft} allowStructured={!isMockMode} focusOnMount={movedOn && status === "idle"} onSubmit={handleSubmit} />
           </>
         )}
 

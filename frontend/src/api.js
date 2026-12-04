@@ -1,5 +1,5 @@
 import { mockResponse } from "./mockResponse.js";
-import { normalizeResult } from "./normalize.js";
+import { normalizeResult, normalizeAssessment } from "./normalize.js";
 
 // Empty by default: requests go to the same address as the page (for example /predict/nlp) and the Vite
 // dev server (or the one-container server) handles them. That avoids browser CORS errors.
@@ -59,3 +59,29 @@ export function createPredictor({
 export const predictPosting = createPredictor({ useMock: USE_MOCK, apiUrl: API_URL });
 
 export const isMockMode = USE_MOCK;
+
+// Keep the original predictor for demo mode and existing API clients.
+export function createAssessor({ apiUrl = "", fetchImpl = (...args) => fetch(...args) } = {}) {
+  return async function assessPosting(input, signal) {
+    let res;
+    try {
+      res = await fetchImpl(`${apiUrl}/assess`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+        signal,
+      });
+    } catch (err) {
+      if (err.name === "AbortError") throw err;
+      throw new Error("Could not reach the assessment server. Check that the API is running.");
+    }
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 422) throw new Error("Invalid assessment input or incompatible saved artifacts.");
+      if (res.status === 503) throw new Error("Required model or vector index is not available.");
+      throw new Error(messageForStatus(res.status));
+    }
+    return normalizeAssessment(await res.json());
+  };
+}
+
+export const assessPosting = createAssessor({ apiUrl: API_URL });

@@ -30,3 +30,27 @@ export function normalizeResult(data) {
     similar_postings: Array.isArray(data.similar_postings) ? data.similar_postings : [],
   };
 }
+
+// /assess returns two independent predictions, not a fused score.
+export function normalizeAssessment(data) {
+  if (!data?.predictions || typeof data.predictions !== "object") {
+    throw new Error("The server did not return an assessment.");
+  }
+  function branch(value) {
+    if (value == null) return null;
+    if (value.available === false) {
+      return { available: false, model: value.model ?? null,
+        missing_fields: value.missing_fields ?? [], invalid_fields: value.invalid_fields ?? [] };
+    }
+    const normalized = normalizeResult(value);
+    if (!Number.isFinite(normalized.score) || normalized.score < 0 || normalized.score > 1) {
+      throw new Error("Invalid model score returned by server.");
+    }
+    return { ...normalized, available: true };
+  }
+  const predictions = { nlp: branch(data.predictions.nlp), structured: branch(data.predictions.structured) };
+  if (!predictions.nlp && !predictions.structured) throw new Error("No model results returned.");
+  return { predictions, explanation: data.explanation ?? null,
+    evidence: Array.isArray(data.evidence) ? data.evidence : [],
+    warning: data.warning || DEFAULT_WARNING };
+}

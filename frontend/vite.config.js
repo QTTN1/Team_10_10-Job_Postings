@@ -12,6 +12,6 @@ export default defineConfig({
     port: 3000,
     // usePolling lets hot reload work for files mounted into Docker on Windows/macOS
     watch: { usePolling: true },
-    proxy: { "/predict": target, "/health": target },
+    proxy: { "/predict": target, "/health": target, "/assess": target },
   },
 });

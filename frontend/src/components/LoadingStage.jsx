@@ -63,10 +63,10 @@ export default function LoadingStage({ onCancel }) {
       <svg className="briefcase" width="88" height="88" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
         <ellipse className="briefcase-shadow" cx="32" cy="60" rx="18" ry="2.5" fill="#a3b18a" />
         <g className="briefcase-body">
-          <path d="M22 22v-6a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6" fill="none" stroke="#6d1a36" strokeWidth="4" strokeLinecap="round" />
-          <rect x="6" y="20" width="52" height="36" rx="6" fill="#6d1a36" />
+          <path d="M23 22V13h18v9" fill="none" stroke="#6d1a36" strokeWidth="4" strokeLinecap="butt" strokeLinejoin="miter" />
+          <rect x="6" y="20" width="52" height="36" rx="0" fill="#6d1a36" />
           <rect x="6" y="34" width="52" height="3" fill="#f4efe6" />
-          <rect x="27" y="30" width="10" height="11" rx="2" fill="#f4efe6" />
+          <rect x="27" y="30" width="10" height="11" rx="0" fill="#f4efe6" />
         </g>
       </svg>
       <h2 tabIndex={-1} ref={headingRef}>Analyzing your listing...</h2>

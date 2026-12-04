@@ -29,8 +29,9 @@ export default function PostingForm({ initialText = "", focusOnMount = false, on
     <form onSubmit={handleSubmit} className="card" noValidate>
       <label htmlFor="posting-text">Job description</label>
       <p className="helper" id="posting-help">
-        Copy the job description from the listing, from the first line of the role details to the
-        end, and paste it here. Including the job title and company name at the top is fine.
+        Copy only the job description from the listing, starting at the first line of the role
+        details, and paste it here. Leave out the job title, company name and page header: extra
+        text outside the description can change the result a lot.
       </p>
       <textarea
         id="posting-text"

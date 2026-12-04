@@ -31,24 +31,24 @@ h3 { font-size: 1.25rem; margin: 0 0 6px; }
 .subtitle { color: var(--muted); margin: 6px 0 16px; font-size: 1.125rem; }
 a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
 
-.card { background:var(--surface); border:1px solid #d8cfbf; border-radius:16px; padding:24px; }
+.card { background:var(--surface); border:1px solid #d8cfbf; border-radius: 0; padding:24px; }
 label { display:block; font-weight:700; font-size:1.125rem; margin-bottom:4px; }
 .helper { color: var(--muted); margin: 0 0 10px; font-size: 0.975rem; }
-textarea { width:100%; padding:14px; border:2px solid var(--olive); border-radius:12px; background:#fff;
+textarea { width:100%; padding:14px; border:2px solid var(--olive); border-radius: 0; background:#fff;
   color:var(--text); font: inherit; line-height:1.5; resize: vertical; min-height: 14rem; }
 textarea::placeholder { color: var(--muted); opacity: 1; }
 .hint { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
 .field-error { color: var(--burg); font-weight: 700; margin-top: 8px; }
 
-.note { background: var(--pale); border-left: 6px solid var(--cyan); border-radius: 8px;
+.note { background: var(--pale); border-left: 6px solid var(--cyan); border-radius: 0;
   padding: 10px 14px; margin: 0 0 16px; font-size: 0.95rem; color: var(--text); }
-.error { background:#fff; border:2px solid var(--burg); color:var(--burg); border-radius:12px;
+.error { background:#fff; border:2px solid var(--burg); color:var(--burg); border-radius: 0;
   padding:12px 16px; margin-bottom:16px; }
 
 /* Large buttons */
 .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:20px; }
 .actions.center { justify-content:center; }
-.btn { min-height: 3.25rem; padding: 0.8rem 1.75rem; border-radius: 12px; border: 2px solid var(--burg);
+.btn { min-height: 3.25rem; padding: 0.8rem 1.75rem; border-radius: 0; border: 2px solid var(--burg);
   font: inherit; font-weight: 700; font-size: 1.0625rem; cursor: pointer; }
 .btn-primary { background: var(--burg); color: var(--cream); }
 .btn-primary:hover { background: var(--burg-dark); border-color: var(--burg-dark); }
@@ -81,7 +81,7 @@ h2:focus-visible, .error:focus-visible { outline: 3px solid var(--burg); outline
 
 /* Result */
 .result { border-left: 6px solid var(--cyan); }
-.verdict { display:flex; gap:14px; align-items:flex-start; padding:18px; border-radius:12px; margin-bottom:8px; }
+.verdict { display:flex; gap:14px; align-items:flex-start; padding:18px; border-radius: 0; margin-bottom:8px; }
 .verdict svg { flex: none; margin-top: 4px; }
 .verdict h2 { color: inherit; margin: 0 0 4px; }
 .verdict p { margin: 4px 0 0; }

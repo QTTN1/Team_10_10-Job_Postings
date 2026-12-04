@@ -1,0 +1,13 @@
+{
+  "mode": "public_only",
+  "source_file": "clean/public_jobs.parquet",
+  "rows": {
+    "data_sources": 2,
+    "postings": 53,
+    "posting_text": 53
+  },
+  "predictions": 53,
+  "payload_mib": 0.427,
+  "public_limit": 500,
+  "note": "Daily upload of newly collected public postings only. Descriptions capped at 4000 characters."
+}

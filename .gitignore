@@ -19,3 +19,5 @@ jobguard_backup/
 # Airflow
 logs/
 config/airflow.cfg
+
+.vscode/

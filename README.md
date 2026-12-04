@@ -148,7 +148,7 @@ We use `LocalExecutor` instead of `CeleryExecutor` to reduce space, as `Celery` 
 | `check_models` | Stops the run if no trained NLP model exists |
 | `predict` | Scores each posting with the selected NLP model → `output/predictions/public_job_predictions.csv` |
 | `db_plan` | Writes a Supabase upload plan (row counts, payload size) without changing the database |
-| `db_load` | Uploads postings and predictions to the `jobguard_phase15` schema. **Off by default** (see below) |
+| `db_load` | Uploads postings and predictions to the `jobguard_phase15` schema. **Disabled** (see below) |
 
 **`jobguard_train`** has no schedule and runs only when triggered manually.
 
@@ -197,7 +197,8 @@ docker compose -f docker-compose.airflow.yaml down
 
 ### Database writes
 
-`db_load` is skipped unless the Airflow Variable `jobguard_allow_db_write` is set to `true` (Admin → Variables). Even when it's enabled, the package's own limits still apply: no upload if the database is at least 300 MiB, a rollback if it reaches 350 MiB after loading, and a cap of 10,000 postings. Database writes should only be enabled with team approval.
+`db_load` is skipped unless the Airflow Variable `jobguard_allow_db_write` is set to `true` (Admin → Variables). Even when it's enabled, the package's own limits still apply: no upload if the database is at least 300 MiB, a rollback if it reaches 350 MiB after loading, and a cap of 10,000 postings. Database writes should only be enabled with team approval. Automatic writes are currently disabled due to storage limitations on Supabase. All run results are saved locally in `docs/results/airflow/`.
+
 
 ### Reliability
 
@@ -224,6 +225,6 @@ docker compose -f docker-compose.airflow.yaml down
 
 - Only two public job boards, with 25 postings each per run.
 - Public postings have no fraud labels, so their scores show the pipeline working, not model accuracy.
-- Database writes are pending team approval and are limited by Supabase free-tier storage.
 - No automatic retraining or failure alerts.
 - LocalExecutor runs everything on one machine, which suits development rather than production.
+- Automatic Supabase writes are disabled due to the storage limit. The FastAPI app loads the trained NLP model directly from `jobguard_phase1_5/output/models/`, so predictions don't depend on the database.

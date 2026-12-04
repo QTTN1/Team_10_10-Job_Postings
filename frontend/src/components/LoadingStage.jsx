@@ -80,7 +80,7 @@ export default function LoadingStage({ onCancel }) {
         {MESSAGES[index]}
       </p>
       <p className="hint">
-        This can take up to 3 minutes. <span aria-hidden="true">Elapsed: {seconds}s</span>
+        This can take up to 4 minutes. <span aria-hidden="true">Elapsed: {seconds}s</span>
       </p>
       {/* Announced once to assistive tech if the wait gets long. */}
       <div role="status" className="sr-only">

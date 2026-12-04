@@ -87,7 +87,6 @@ function LegacyResultPanel({ result, onReset }) {
       )}
 
       <p className="hint">{result.warning}</p>
-      {result.model && <p className="hint">Model: {result.model}</p>}
 
       <div className="actions">
         <button type="button" className="btn btn-primary" onClick={onReset}>Check another listing</button>
@@ -126,7 +125,6 @@ function AssessmentPanel({ result, onReset }) {
             <p className="score">Model score: {prediction.score.toFixed(3)}
               {prediction.threshold !== null && ` (flag threshold ${prediction.threshold.toFixed(3)})`}</p>
           </div></div>
-          <p className="hint">Model: {prediction.model}</p>
         </section>;
       })}
       {explanation && <section>

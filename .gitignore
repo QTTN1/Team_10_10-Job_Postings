@@ -23,3 +23,6 @@ config/airflow.cfg
 .vscode/
 # Frontend build output
 dist/
+
+# Vite cache
+frontend/.vite/

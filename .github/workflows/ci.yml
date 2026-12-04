@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, jobguard-data-model-pipeline]
   pull_request:
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: pytest tests -q
+      - run: python -m pytest -q tests jobguard_phase1_5/tests jobguard_phase1_5/db_tests jobguard_phase1_5/rag_tests
 
   docker:
     runs-on: ubuntu-latest

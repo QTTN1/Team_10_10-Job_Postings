@@ -5,7 +5,7 @@ COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ .
 # "true" = demo mode (sample results). Build with --build-arg VITE_USE_MOCK=false for the real model.
-ARG VITE_USE_MOCK=true
+ARG VITE_USE_MOCK=false
 ENV VITE_USE_MOCK=$VITE_USE_MOCK
 RUN npm run build
 

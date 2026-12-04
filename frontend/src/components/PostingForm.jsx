@@ -6,13 +6,13 @@ const MIN_CHARS = 50;
 const MAX_CHARS = 20000;
 
 // Common details first; less accessible details remain available in Advanced.
-const BASIC_FIELDS = ["payment_required", "registration_fee", "website_available", "linkedin_presence", "verification_status"];
+const BASIC_FIELDS = ["payment_required", "registration_fee", "website_available", "linkedin_presence"];
 const LABELS = {
   payment_required: "Does the employer require payment?",
   registration_fee: "Registration fee (dataset units)",
   website_available: "Does the company have a website?",
   linkedin_presence: "Does the company have a LinkedIn presence?",
-  verification_status: "Verification status (0 or 1)",
+  verification_status: "Verification status in the dataset (0 or 1; meaning not documented, leave blank if unsure)",
   social_media_presence: "Does the company have a social media presence?",
   company_age: "Company age (years)",
   domain_age_months: "Domain age (months)",

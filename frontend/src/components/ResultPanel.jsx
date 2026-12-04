@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { sourceLabel, fixedNote, similarityText } from "../sourceLabels.js";
 
 // Works with the normalized result from normalize.js. The explanation, red flags and similar postings
 // sections only appear when the backend sends them, so this works before and after RAG is connected.
@@ -104,6 +105,12 @@ function AssessmentPanel({ result, onReset }) {
       <style>{`@media print { .assessment-report .actions { display: none !important; } .assessment-report { box-shadow: none; border: none; } }`}</style>
       <h2 tabIndex={-1} ref={headingRef}>JobGuard — Assessment Report</h2>
       <p className="helper">Independent model results and evidence-grounded assessment</p>
+      <details>
+        <summary>How to read this report</summary>
+        <p>JobGuard scores the wording of the listing with a model trained on past real and fraudulent postings. A score above the threshold is flagged. It is an estimate, not proof either way.</p>
+        <p>It then looks for past postings with similar wording and shows them with the label the dataset gave them. Similar wording does not mean the listing is the same, and an old label does not prove anything about yours.</p>
+        <p>The written explanation comes from a small AI model. It can mix up details, so check it against the listing itself.</p>
+      </details>
       {Object.entries(result.predictions).map(([branch, prediction]) => {
         if (!prediction) return null;
         const title = branch === "nlp" ? "NLP (job description)" : "Extended structured model";
@@ -128,17 +135,18 @@ function AssessmentPanel({ result, onReset }) {
         {explanation.llm_model && <p className="hint">LLM: {explanation.llm_model}; quote validation: {explanation.quote_validation}</p>}
         {explanation.reason && <p className="hint">{explanation.reason}</p>}
         {(explanation.observations || []).map((item, i) => <div key={i}>
-          <p><strong>Source: {item.source}</strong></p>
-          <blockquote>{item.quote}</blockquote><p>{item.interpretation}</p>
+          <p><strong>{sourceLabel(item.source)}</strong></p>
+          <blockquote>{item.quote}</blockquote>
+          <p>{fixedNote(item.source) ?? item.interpretation}</p>
         </div>)}
         {explanation.limitation && <p className="hint">{explanation.limitation}</p>}
       </section>}
       {result.evidence.length > 0 && <section>
         <h3>Retrieved historical examples</h3>
-        <p className="hint">Expand any example to see its source passage.</p>
+        <p className="hint">Expand any example to see its passage and the label the dataset gave it.</p>
         <p className="helper">Similarity and historical dataset labels are not proof of fraud in the submitted posting.</p>
         {result.evidence.map((item) => <details key={item.evidence_id}>
-          <summary>{item.evidence_id}: {item.title || item.posting_id} — cosine similarity {Number(item.similarity).toFixed(2)}</summary>
+          <summary>{item.evidence_id}: {item.title || item.posting_id} — {similarityText(item.similarity)}</summary>
           <p>Historical label: {item.historical_label === 1 ? "Fraudulent" : item.historical_label === 0 ? "Real" : "Unknown"}</p>
           <p>{item.text}</p>
         </details>)}

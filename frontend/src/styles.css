@@ -106,3 +106,11 @@ footer { margin-top: 28px; color: var(--muted); font-size: 0.9rem; }
 @media (forced-colors: active) {
   .btn, textarea, input, select, .card, .verdict { border: 2px solid CanvasText; }
 }
+
+/* Saved-as-PDF / printed reports: browsers drop background colors, so the cream text on the colored
+   verdict banners would disappear. Print them as dark text in an outlined box instead. */
+@media print {
+  .verdict, .verdict.bad, .verdict.good, .verdict.neutral { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+  .verdict h2, .verdict h3, .verdict h4, .verdict p { color: #000 !important; }
+  details:not([open]) > :not(summary) { display: none; }
+}

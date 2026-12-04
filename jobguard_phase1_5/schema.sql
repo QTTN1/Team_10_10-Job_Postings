@@ -47,4 +47,13 @@ CREATE TABLE jobguard_phase15.fraud_features (
  phishing_language_score DOUBLE PRECISION, trust_signal_score DOUBLE PRECISION
 );
 CREATE INDEX postings_source_idx ON jobguard_phase15.postings(source_id);
+CREATE TABLE IF NOT EXISTS jobguard_phase15.predictions (
+  posting_id   TEXT REFERENCES jobguard_phase15.postings(posting_id),
+  model        TEXT NOT NULL,
+  fraud_score  DOUBLE PRECISION NOT NULL,
+  threshold    DOUBLE PRECISION NOT NULL,
+  flagged      BOOLEAN NOT NULL,
+  scored_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (posting_id, model)
+);
 REVOKE ALL ON ALL TABLES IN SCHEMA jobguard_phase15 FROM PUBLIC, anon, authenticated;

@@ -37,6 +37,15 @@ label { display:block; font-weight:700; font-size:1.125rem; margin-bottom:4px; }
 textarea { width:100%; padding:14px; border:2px solid var(--olive); border-radius: 0; background:#fff;
   color:var(--text); font: inherit; line-height:1.5; resize: vertical; min-height: 14rem; }
 textarea::placeholder { color: var(--muted); opacity: 1; }
+/* Structured-detail fields match the text box: visible border, comfortable tap size. */
+input[type="text"], input[type="number"], select { width:100%; min-height: 2.75rem; padding: 8px 12px;
+  border:2px solid var(--olive); border-radius: 0; background:#fff; color:var(--text); font: inherit; }
+input::placeholder { color: var(--muted); opacity: 1; }
+input[type="checkbox"] { width: 1.25rem; height: 1.25rem; margin-right: 10px; vertical-align: -3px; accent-color: var(--burg); }
+fieldset { border: 2px solid var(--sage); border-radius: 0; margin: 16px 0 0; padding: 16px; }
+legend { font-weight: 700; padding: 0 8px; }
+summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+blockquote { margin: 8px 0; padding: 8px 14px; border-left: 4px solid var(--cyan); background: var(--pale); }
 .hint { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
 .field-error { color: var(--burg); font-weight: 700; margin-top: 8px; }
 
@@ -83,7 +92,7 @@ h2:focus-visible, .error:focus-visible { outline: 3px solid var(--burg); outline
 .result { border-left: 6px solid var(--cyan); }
 .verdict { display:flex; gap:14px; align-items:flex-start; padding:18px; border-radius: 0; margin-bottom:8px; }
 .verdict svg { flex: none; margin-top: 4px; }
-.verdict h2 { color: inherit; margin: 0 0 4px; }
+.verdict h2, .verdict h3, .verdict h4 { color: inherit; margin: 0 0 4px; }
 .verdict p { margin: 4px 0 0; }
 .verdict .score { font-weight: 700; }
 .verdict.bad { background: var(--burg); color: var(--cream); }
@@ -95,5 +104,5 @@ footer { margin-top: 28px; color: var(--muted); font-size: 0.9rem; }
 
 /* Windows high-contrast mode: keep borders visible */
 @media (forced-colors: active) {
-  .btn, textarea, .card, .verdict { border: 2px solid CanvasText; }
+  .btn, textarea, input, select, .card, .verdict { border: 2px solid CanvasText; }
 }

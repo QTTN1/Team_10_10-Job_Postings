@@ -115,7 +115,7 @@ function AssessmentPanel({ result, onReset }) {
         return <section key={branch}>
           <h3>{title}</h3>
           <div className={`verdict ${v.cls}`}><v.Icon /><div>
-            <h3>{v.title}</h3><p>{v.note}</p>
+            <h4>{v.title}</h4><p>{v.note}</p>
             <p className="score">Model score: {prediction.score.toFixed(3)}
               {prediction.threshold !== null && ` (flag threshold ${prediction.threshold.toFixed(3)})`}</p>
           </div></div>

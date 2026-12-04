@@ -54,13 +54,13 @@ export default function PostingForm({ initialText = "", initialRecord = null, al
       <div key={key} style={{ marginBottom: "0.6rem" }}>
         <label htmlFor={`field-${key}`}>{LABELS[key] || key.replaceAll("_", " ")}</label>
         {BINARY_FIELDS.has(key) ? (
-          <select id={`field-${key}`} value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)}>
+          <select id={`field-${key}`} aria-invalid={touched && invalid.includes(key)} value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)}>
             <option value="">Unknown / not provided</option>
             <option value="0">{key === "verification_status" ? "0" : "No"}</option>
             <option value="1">{key === "verification_status" ? "1" : "Yes"}</option>
           </select>
         ) : (
-          <input id={`field-${key}`} type={NUMERIC_FIELDS.includes(key) ? "number" : "text"}
+          <input id={`field-${key}`} aria-invalid={touched && invalid.includes(key)} type={NUMERIC_FIELDS.includes(key) ? "number" : "text"}
             min={NUMERIC_FIELDS.includes(key) ? 0 : undefined} step="any" placeholder="Unknown / not provided"
             value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)} />
         )}

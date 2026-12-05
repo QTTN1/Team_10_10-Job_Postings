@@ -1,6 +1,7 @@
 data/raw/
 .env
 __pycache__/
+__init__.py
 *.pyc
 .venv/
 node_modules/

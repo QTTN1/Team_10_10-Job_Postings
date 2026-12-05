@@ -40,31 +40,31 @@ These roles describe primary responsibilities; the final system integrates contr
 
 ```mermaid
 flowchart TD
+    DB[Existing Supabase PostgreSQL tables] --> SQL[Read-only SQL analytics]
     A[Historical internship and small job datasets] --> C[Polars preparation and validation]
     B[Historical labeled job descriptions] --> C
     P[Greenhouse public job boards] --> I[JSON snapshots]
+    AF[Airflow daily DAG] --> I
     I --> C
     C --> D[Canonical Parquet tables and separate labels]
+    D --> Q[Polars analytics and local reports]
     D --> S[Structured training: internship records]
     D --> N[NLP training: labeled descriptions]
+    D --> BP[Public posting batch predictions]
     S --> SM[Selected extended logistic regression artifact]
-    N --> NM[Selected TF-IDF logistic regression artifact]
     N --> R[Training-only text passages]
+    N --> NM[Selected TF-IDF logistic regression artifact]
     R --> V[MiniLM embeddings and local NumPy index]
-    D --> Q[Polars analytics and local reports]
-    DB[Existing Supabase PostgreSQL tables] --> SQL[Read-only SQL analytics]
-    U[React submission form] --> API[FastAPI assessment]
-    SM --> API
-    NM --> API
+    BP --> PL[Local CSV and guarded upload plan]
+    SM --> API[FastAPI assessment]
     V --> API
+    NM --> API
+    U[React submission form] --> API
+    NM --> BP
+    AF --> BP
     API --> L[Local Ollama Qwen2.5 explanation and validation]
     L --> O[Independent scores, historical evidence and explanation]
     O --> U
-    AF[Airflow daily DAG] --> I
-    NM --> BP[Public posting batch predictions]
-    D --> BP
-    BP --> PL[Local CSV and guarded upload plan]
-    AF --> BP
 ```
 
 The structured and NLP classifiers are separate pipelines, trained on different sources and feature sets. Their scores are not averaged or combined into a single probability. The historical retrieval index supports explanations, not classifier training on validation or test examples. Supabase is used for existing relational data and read-only analytics; live inference does not require a database connection.
@@ -283,6 +283,7 @@ The response is a risk assessment, not a verified fraud determination. Historica
 
 ### 1. Clone and install dependencies
 
+on mac:
 ```bash
 git clone https://github.com/QTTN1/Team_10_10-Job_Postings.git
 cd Team_10_10-Job_Postings
@@ -292,8 +293,29 @@ python -m pip install -r requirements.txt
 python -m pip check
 (cd frontend && npm ci)
 ```
+on Windows (Git Bash):
+```bash
+git clone https://github.com/QTTN1/Team_10_10-Job_Postings.git
+cd Team_10_10-Job_Postings
+py -3.11 -m venv .venv-jobguard
+source .venv-jobguard/Scripts/activate
+python -m pip install -r requirements.txt
+python -m pip check
+(cd frontend && npm ci)
+```
 
-On Windows, activate the environment with `.venv-jobguard\Scripts\activate` (Command Prompt) or `.venv-jobguard\Scripts\Activate.ps1` (PowerShell). Existing collaborators should reuse their working environment and repository instead of cloning or installing everything again. Keep virtual environments, `.env` files and caches out of Git.
+on Windows (PowerShell):
+```powershell
+git clone https://github.com/QTTN1/Team_10_10-Job_Postings.git
+cd Team_10_10-Job_Postings
+py -3.11 -m venv .venv-jobguard
+.\.venv-jobguard\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
+Push-Location frontend; npm ci; Pop-Location
+```
+
+ Existing collaborators should reuse their working environment and repository instead of cloning or installing everything again. Keep virtual environments, `.env` files and caches out of Git.
 
 ### 2. Obtain and verify inference artifacts (no retraining required)
 
@@ -334,6 +356,12 @@ Start the installed Ollama app/service. If it is not already running, use a sepa
 ollama pull qwen2.5:3b
 ollama list
 curl http://127.0.0.1:11434/api/tags
+```
+in Powershell
+```
+ollama pull qwen2.5:3b
+ollama list
+curl.exe http://127.0.0.1:11434/api/tags
 ```
 
 The default local Ollama address is `http://127.0.0.1:11434`. No paid API key is required. The first text assessment may also download the embedding encoder. If the LLM is unavailable, the explanation falls back to deterministic output.

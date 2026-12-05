@@ -4,6 +4,9 @@ uvicorn[standard]
 httpx
 sqlalchemy
 
+# fastapi 0.165 calls opentelemetry._logs.get_logger positionally; 1.46 made it keyword-only
+opentelemetry-api>=1.44,<1.46
+
 # Data engineering and machine learning
 -r jobguard_phase1_5/requirements.txt
 

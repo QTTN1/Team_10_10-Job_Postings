@@ -11,7 +11,14 @@ cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
 # paste your DATABASE_URL into .env
 ```
 
-## 3. Run
+## 3. Ollama
+```bash
+# Install Ollama from https://ollama.com/download (Windows, Mac and Linux installers)
+ollama pull qwen2.5:3b
+ollama list          # confirm qwen2.5:3b is listed
+```
+
+## 4. Run
 ```bash
 docker compose run --rm check-db   # prints tables + row counts from Supabase
 docker compose up --build          # API at http://localhost:8000 ; /health and /health/db

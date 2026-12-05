@@ -6,29 +6,13 @@ const MIN_CHARS = 50;
 const MAX_CHARS = 20000;
 
 // Common details first; less accessible details remain available in Advanced.
-const BASIC_FIELDS = ["payment_required", "registration_fee", "website_available", "linkedin_presence"];
-// Options come from the values that actually occur in the internship dataset.
-const CHOICES = {
-  employment_type: ["Full-Time", "Part-Time", "Internship", "Contract"],
-  work_mode: ["Remote", "Hybrid", "Onsite"],
-  industry: ["AI", "Cybersecurity", "E-Commerce", "EdTech", "FinTech", "Gaming", "Healthcare", "Marketing", "Software", ["Other", "Other (not in this list)"]],
-  company_size: [["Startup", "Startup (a small founding team)"], ["Small", "Small company"], ["Medium", "Medium company"], ["Enterprise", "Enterprise (a very large company)"]],
-  recruiter_email_type: [["Corporate", "Company address (name@company.com)"], ["Free", "Free address (Gmail, Yahoo, Outlook and similar)"]],
-};
-// Hidden: the answer is not something a user can know, or the app can work it out from the pasted text.
-const HIDDEN = ["verification_status", "job_description_length"];
-const ERROR_OPTIONS = Array.from({ length: 11 }, (_, n) => n);
+const BASIC_FIELDS = ["payment_required", "registration_fee", "website_available", "linkedin_presence", "verification_status"];
 const LABELS = {
-  employment_type: "Employment type",
-  work_mode: "Work mode",
-  industry: "Industry",
-  company_size: "Company size",
-  recruiter_email_type: "Recruiter's email address",
-  grammatical_errors: "Spelling or grammar mistakes in the listing",
   payment_required: "Does the employer require payment?",
-  registration_fee: "Fee the employer asks you to pay (enter 0 if none)",
+  registration_fee: "Registration fee (dataset units)",
   website_available: "Does the company have a website?",
   linkedin_presence: "Does the company have a LinkedIn presence?",
+  verification_status: "Verification status (0 or 1)",
   social_media_presence: "Does the company have a social media presence?",
   company_age: "Company age (years)",
   domain_age_months: "Domain age (months)",
@@ -69,25 +53,14 @@ export default function PostingForm({ initialText = "", initialRecord = null, al
     return (
       <div key={key} style={{ marginBottom: "0.6rem" }}>
         <label htmlFor={`field-${key}`}>{LABELS[key] || key.replaceAll("_", " ")}</label>
-        {CHOICES[key] ? (
-          <select id={`field-${key}`} aria-invalid={touched && invalid.includes(key)} value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)}>
-            <option value="">Not sure / not provided</option>
-            {CHOICES[key].map((c) => { const [v, t] = Array.isArray(c) ? c : [c, c]; return <option key={v} value={v}>{t}</option>; })}
-          </select>
-        ) : key === "grammatical_errors" ? (
-          <select id={`field-${key}`} aria-invalid={touched && invalid.includes(key)} value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)}>
-            <option value="">Not sure / not provided</option>
-            <option value="0">None</option>
-            {ERROR_OPTIONS.slice(1).map((n) => <option key={n} value={n}>{n === 10 ? "10 or more" : n}</option>)}
-          </select>
-        ) : BINARY_FIELDS.has(key) ? (
-          <select id={`field-${key}`} aria-invalid={touched && invalid.includes(key)} value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)}>
+        {BINARY_FIELDS.has(key) ? (
+          <select id={`field-${key}`} value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)}>
             <option value="">Unknown / not provided</option>
-            <option value="0">No</option>
-            <option value="1">Yes</option>
+            <option value="0">{key === "verification_status" ? "0" : "No"}</option>
+            <option value="1">{key === "verification_status" ? "1" : "Yes"}</option>
           </select>
         ) : (
-          <input id={`field-${key}`} aria-invalid={touched && invalid.includes(key)} type={NUMERIC_FIELDS.includes(key) ? "number" : "text"}
+          <input id={`field-${key}`} type={NUMERIC_FIELDS.includes(key) ? "number" : "text"}
             min={NUMERIC_FIELDS.includes(key) ? 0 : undefined} step="any" placeholder="Unknown / not provided"
             value={fields[key] ?? ""} onChange={(e) => update(key, e.target.value)} />
         )}
@@ -130,14 +103,14 @@ export default function PostingForm({ initialText = "", initialRecord = null, al
           {useStructured && (
             <fieldset>
               <legend>Tell us what you know</legend>
-              <p className="helper">Leave unknown details blank. You can analyze a description without any structured information.</p>
+              <p className="helper">Leave unknown details blank. You can analyze a description without any structured information. All 18 valid fields are needed for the separate structured model score; partial details can still support the explanation.</p>
               {BASIC_FIELDS.map(renderField)}
               <details>
                 <summary>Advanced details (optional)</summary>
-                <p className="helper">Fill in only what you know. Anything left blank is not guessed.</p>
-                {FIELDS.filter((key) => !BASIC_FIELDS.includes(key) && !HIDDEN.includes(key)).map(renderField)}
+                <p className="helper">Use the internship dataset's category values and units if known. Do not guess.</p>
+                {FIELDS.filter((key) => !BASIC_FIELDS.includes(key)).map(renderField)}
               </details>
-              <p className="hint" aria-live="polite">{supplied} details entered. They help the written explanation. The separate structured score needs a complete set of details, so it is usually not available.</p>
+              <p className="hint" aria-live="polite">{supplied} of {FIELDS.length} details supplied. {supplied === FIELDS.length ? "Structured score available if values are valid." : "A structured score requires all 18 details."}</p>
               {touched && invalid.length > 0 && <p className="field-error" role="alert">Correct or clear invalid fields: {invalid.join(", ")}.</p>}
             </fieldset>
           )}

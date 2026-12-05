@@ -1,89 +1,73 @@
 # JobGuard architecture
 
-JobGuard checks a pasted job description (and, optionally, known employer details) and returns
-model scores, similar historical postings and a short explanation. Scores are model outputs
-against a threshold, not proof of fraud.
-
-## How the pieces fit
+> How the pieces fit
 
 ```mermaid
 flowchart LR
-    user([User]) --> site[React site<br/>paste description, optional details]
-    site -->|POST /assess| api[FastAPI]
-    api --> nlp[NLP model<br/>TF-IDF + logistic regression]
-    api --> struct[Extended structured model<br/>only if all 18 fields are given]
-    api --> rag[Retrieval index<br/>similar historical postings]
-    rag --> llm[Ollama, local LLM<br/>explanation with quote checks]
-    api -->|scores, evidence, explanation| site
+    user([User]) --> site[React site<br/>paste a job description]
+    site -->|POST /predict/nlp| api[FastAPI]
+    api --> model[NLP model<br/>joblib artifact]
+    model --> api
+    api -->|score, threshold, flag, warning| site
 
-    airflow[Airflow DAGs] -->|ingest public postings| files[(Local files<br/>Parquet and model artifacts)]
-    files -.->|train| nlp
-    files -.->|build index| rag
-    db[(Supabase Postgres<br/>historical tables, read-only)] -.->|analytics and audits| files
+    subgraph Docker["One container (Dockerfile, stage web)"]
+        site
+        api
+        model
+    end
+
+    airflow[Airflow DAGs<br/>Laura] -->|ingest + clean| db[(Supabase Postgres)]
+    db -.->|training data| train[Model training<br/>Masoma, Ciera]
+    train -.->|saves model files| model
+    rag[RAG / similar postings<br/>TODO] -.-> api
+    db -.-> rag
 ```
 
-Solid lines happen when a user submits a listing. Dotted lines are offline work.
-
-## Components
-
-| Part | What it does | Where |
-| --- | --- | --- |
-| React site | Form, waiting screen, result report (Vite, plain CSS, accessible by design) | `frontend/` |
-| FastAPI | `/assess`, `/predict/nlp`, `/predict/structured`, `/health`, `/health/db` | `api/main.py` |
-| One-container server | Serves the built site and the API on one address | `api/app.py` |
-| Models and retrieval | Training, prediction, search index, explanation | `jobguard_phase1_5/` |
-| Airflow | Daily public-posting ingestion and manual training DAG | `dags/`, `docker-compose.airflow.yaml` |
-| Supabase | Hosted Postgres with the four historical tables; read-only in the app | `database/`, `scripts/check_supabase.py` |
-| Docker | `Dockerfile` (3 stages) and `docker-compose.yml` (api, frontend, ollama) | repo root |
-| CI | Frontend tests and build, Python tests, Docker build and health check | `.github/workflows/ci.yml` |
+Solid lines run when a user checks a listing. Dotted lines happen offline or are still planned.
 
 ## Running it
 
-| Goal | Command |
-| --- | --- |
-| Full app (needs the model bundle in `jobguard_phase1_5/output/`) | `docker compose up -d ollama`, `docker compose exec ollama ollama pull qwen2.5:3b`, `docker compose up --build -d`, open http://localhost:3000 |
-| Check a running stack end to end | `python -m scripts.smoke_test` |
-| Check the Supabase connection | `docker compose run --rm check-db` |
-| Frontend only, with sample results | `cd frontend`, `npm ci`, `npm run dev` (demo mode is on unless `VITE_USE_MOCK=false`) |
-| Frontend tests / Python tests | `cd frontend && npm test` / `python -m pytest tests` |
+| Goal                                           | Command                                                                                                   |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Whole site and API in one container            | `docker build -t jobguard .` then `docker run --rm -p 8000:8000 jobguard`, open http://localhost:8000 |
+| Local development (API and hot-reloading site) | `docker compose up --build`, open http://localhost:3000                                                 |
+| Check the Supabase connection                  | `docker compose run --rm check-db`                                                                      |
+| Real model instead of sample results           | build with `--build-arg VITE_USE_MOCK=false` (needs the model files, **TODO**)                    |
 
-The `Dockerfile` has three stages: `frontend-build` compiles the site, `api` is the API alone (used
-by compose), and `web` adds the built site to the API so one container serves everything. The
-`web` image does not contain model files, so on its own it passes health checks but cannot predict.
+The Dockerfile has three stages: `frontend-build` compiles the React site, `api` is the API alone
+(used by `docker compose`), and `web` adds the built site so a host needs only one service.
+`api/app.py` mounts the built site after the API routes, so `/predict/*` and `/health*` always win.
 
 ## Undercurrents of data engineering
 
-**Security.** Secrets live in a git-ignored `.env`; `.env.example` lists names only. `.dockerignore`
-keeps `.env`, `.git`, local data and model files out of images. Only the API talks to the
-database, so the browser never sees credentials. Inference needs no database connection. The
-Supabase connection uses the session pooler string.
+**Security.** Secrets live in a git-ignored `.env`; `.env.example` shows the variable names only.
+`.dockerignore` keeps `.env`, `.git` and local data out of the image. The database uses
+Supabase's session pooler connection string. The browser never sees database credentials, since
+only the API talks to the database.
 
-**Data management.** Historical data sits in four Supabase tables (about 1 million rows each).
-The shared database is over the free plan's size guard, so automatic writes are disabled and new
-postings, predictions and models are stored locally instead. Public postings have unknown labels
-and are never used as training examples.
+**Data management.** Ingested postings are cleaned and stored in Supabase Postgres (Laura's
+pipeline). The free plan's 500 MB limit forced a decision to keep a hash-based sample of the
+tables rather than pay for storage. **TODO:** state the final row counts after the trim, if it is run.
 
-**DataOps.** GitHub Actions runs on every push and pull request: frontend tests and build, Python
-tests, and a Docker build that starts the container and checks `/health` and the page. A smoke
-test script checks a running stack end to end.
+**DataOps.** GitHub Actions runs the frontend tests and build, the API test, and a Docker build
+with a health check on every push and pull request. Work happens on branches and merges through
+pull requests.
 
-**Data architecture.** Hosted Postgres for historical data, Parquet files for preparation and
-training, joblib artifacts for models, and a NumPy vector index for retrieval. The API is
-stateless and reads artifacts from a read-only mount.
+**Data architecture.** Hosted Postgres (no database container), a stateless API, and model
+files loaded from disk at request time. The prediction path does not depend on the database,
+so the demo works even if Supabase is paused.
 
-**Orchestration.** Airflow runs a daily DAG (ingest, prepare, validate, predict, gated database
-load) and a manually triggered training DAG that writes the model artifacts.
+**Orchestration.** Airflow DAGs handle ingestion (Laura). **TODO:** describe the DAG schedule and
+how it connects to `docker-compose` once the compose include is added.
 
-**Software engineering.** Pydantic validates API input, errors return clear status codes (400
-invalid input, 503 missing artifacts), the frontend has unit tests for response handling, and
-the site is built for accessibility: contrast-checked colors, keyboard focus handling, a
-reduce-motion control, and verdicts that never rely on color alone.
+**Software engineering.** The frontend has unit tests for the response normalizer
+(`node --test`); the API has a smoke test (`pytest tests`). The frontend is accessible by design:
+contrast-checked palette, keyboard focus handling, a reduce-motion control, and verdicts that do
+not rely on color alone.
 
 ## Known limits
 
-- Scores are model scores, not calibrated probabilities.
-- Retrieved historical labels are dataset annotations, not facts about the submitted employer.
-- Extra text around the description (title, company name, header) can shift the NLP score.
-- The structured model needs all 18 fields; otherwise only the text model scores the listing.
-- The explanation falls back to a plain summary when the local LLM is unavailable or fails its
-  quote checks. The report says which mode was used.
+- Scores are model scores against a threshold, not calibrated probabilities.
+- Extra text around the description (title, company name, page header) can change the score
+  noticeably, so the site asks users to paste only the description.
+- The structured-fields model is not part of the main flow.

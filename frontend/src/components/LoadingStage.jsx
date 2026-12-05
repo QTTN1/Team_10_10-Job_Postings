@@ -9,14 +9,8 @@ const MESSAGES = [
   "Checking for requests to pay up front...",
   "Counting the exclamation points...",
   "Good scam-spotting takes a moment...",
-  "Comparing it with postings we already know about...",
-  "Checking whether the pay adds up...",
-  "Looking for vague duties and big promises...",
-  "Reading between the lines...",
-  "Asking: would a real employer say this?",
-  "Still thinking it through carefully...",
 ];
-const ROTATE_MS = 5000;
+const ROTATE_MS = 4000;
 const STORAGE_KEY = "jobguard-reduce-motion";
 
 function initialReduceMotion() {
@@ -80,13 +74,13 @@ export default function LoadingStage({ onCancel }) {
         {MESSAGES[index]}
       </p>
       <p className="hint">
-        This can take up to 4 minutes. <span aria-hidden="true">Elapsed: {seconds}s</span>
+        This can take up to a minute. <span aria-hidden="true">Elapsed: {seconds}s</span>
       </p>
       {/* Announced once to assistive tech if the wait gets long. */}
       <div role="status" className="sr-only">
-        {seconds >= 30 ? "Still working. Longer listings, and the first request after startup, take more time." : ""}
+        {seconds >= 30 ? "Still working. Longer listings take more time." : ""}
       </div>
-      {seconds >= 30 && <p className="hint" aria-hidden="true">Still working. Longer listings, and the first request after startup, take more time.</p>}
+      {seconds >= 30 && <p className="hint" aria-hidden="true">Still working. Longer listings take more time.</p>}
 
       <div className="actions center">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>

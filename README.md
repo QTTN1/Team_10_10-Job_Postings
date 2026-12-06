@@ -1,5 +1,7 @@
 # JobGuard — Job Posting Fraud Risk Assessment
 
+[Video Link](https://www.youtube.com/watch?v=UoI2bEYcjW4)
+
 **Data Engineering and Machine Learning | Duke University, Master of Interdisciplinary Data Science | Fall 2026**
 
 JobGuard is a data engineering and machine learning application that helps job seekers assess potentially fraudulent job and internship advertisements. It combines multi-source data ingestion, data quality validation, structured machine learning, natural language processing (NLP), and retrieval-augmented generation (RAG) in an interactive web application.
